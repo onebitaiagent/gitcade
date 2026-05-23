@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* next/font sets --font-display (Space Mono) and --font-body (JetBrains Mono)
+     on <html> via app/layout.tsx. These are fallbacks for the no-JS / pre-hydration case. */
+  --font-display: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-body: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --bg-void: #0A0A0B;
+  --bg-panel: #121316;
+  --bg-inset: #060607;
+  --text-primary: #E8E8E3;
+  --text-dim: #6B6E76;
+  --accent-phos: #4DF08A;
+  --accent-coin: #FFB627;
+  --accent-alert: #FF4D4D;
+  --grid-line: rgba(232, 232, 227, 0.06);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-body), monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--accent-phos); color: #000; }
+
+/* Fine character-grid texture used on panels */
+.bg-charcoal-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Phosphor glow text */
+.glow-phos { text-shadow: 0 0 8px rgba(77, 240, 138, 0.55); }
+.glow-coin { text-shadow: 0 0 8px rgba(255, 182, 39, 0.45); }
+
+/* CRT scanline overlay — applied via <ScanlineOverlay /> */
+.crt-scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.18) 3px
+  );
+}
+
+/* CRT corner vignette */
+.crt-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 49;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+/* Animated grain */
+.crt-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 48;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grainshift 0.4s steps(2) infinite;
+}
+@keyframes grainshift {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(-4%, 3%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-grain { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
